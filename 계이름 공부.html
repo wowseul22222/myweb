@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>계이름 공부와 퀴즈</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#eef3f8;color:#172033}
+button{font:inherit;cursor:pointer}
+.app{height:100%;padding:12px;display:flex;align-items:center;justify-content:center}
+.card{position:relative;width:min(1160px,100%);height:calc(100vh - 24px);background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 14px 40px rgba(35,55,90,.12);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center}
+.title{font-size:clamp(22px,2.8vw,36px);font-weight:1000}
+.score{padding:8px 14px;border-radius:999px;background:#f1f4f8;font-weight:900}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{border:2px solid transparent;border-radius:14px;padding:10px;background:#f3f5f8;font-size:clamp(17px,2vw,23px);font-weight:1000}
+.tab.active{border-color:#6e96d6;background:#edf4ff;color:#244f93}
+.panel{display:none;min-height:0}
+.panel.active{display:grid}
+.layout{grid-template-columns:minmax(0,1.75fr) minmax(260px,.72fr);gap:12px}
+.staff{border:2px solid #e0e5eb;border-radius:18px;overflow:hidden;min-height:0}
+svg{width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0}
+.clefBtns,.noteBtns{display:grid;gap:8px}
+.clefBtns{grid-template-columns:1fr 1fr}
+.noteBtns{grid-template-columns:repeat(2,1fr)}
+.noteBtns button:last-child{grid-column:1/-1}
+.ctrl,.noteBtn{border:2px solid transparent;border-radius:15px;min-height:58px;font-weight:1000}
+.ctrl{background:#f0f3f7;font-size:clamp(15px,1.6vw,19px)}
+.ctrl.active{border-color:#6e96d6;background:#edf4ff;color:#244f93}
+.noteBtn{font-size:clamp(24px,2.8vw,36px)}
+.noteBtn:nth-child(1){background:#f3dddd}.noteBtn:nth-child(2){background:#f5e7bd}.noteBtn:nth-child(3){background:#edefb8}.noteBtn:nth-child(4){background:#dcebd4}.noteBtn:nth-child(5){background:#dae5f1}
+.info{min-height:70px;border:2px solid #e1e4e8;border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fafafa;font-size:clamp(18px,2vw,25px);font-weight:900}
+.question{text-align:center;font-size:clamp(20px,2.2vw,28px);font-weight:1000}
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mode{border:2px solid transparent;border-radius:12px;padding:7px 4px;background:#f3f5f8;font-size:clamp(11px,1.2vw,15px);font-weight:900;line-height:1.2}
+.mode.active{border-color:#6e96d6;background:#edf4ff;color:#244f93}
+.bottom{display:flex;justify-content:space-between;align-items:center}
+.reset{border:0;background:transparent;font-weight:900;color:#39445a}
+.small{font-size:12px;color:#6b7485;text-align:right}
+.hidden{display:none!important}
+.correct{outline:4px solid #58ad79}.wrong{outline:4px solid #cf6666}
+.complete{position:absolute;inset:0;z-index:20;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;padding:24px}
+.completeBox{width:min(460px,100%);padding:30px;text-align:center;border-radius:24px;background:#fff;box-shadow:0 16px 42px rgba(30,50,90,.16)}
+.completeTitle{font-size:clamp(34px,5vw,54px);font-weight:1000;margin-bottom:14px}
+.completeText{font-size:clamp(19px,2.5vw,26px);font-weight:800;margin-bottom:22px}
+.restart{width:100%;min-height:64px;border:0;border-radius:18px;background:#172033;color:#fff;font-size:clamp(22px,3vw,30px);font-weight:1000}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.staff{min-height:245px}.modes{grid-template-columns:repeat(2,1fr)}.mode:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app"><main class="card">
+<div class="top"><div class="title">계이름 공부</div><div id="score" class="score hidden">정답 <span id="correct">0</span>/10</div></div>
+<div class="tabs"><button class="tab active" data-tab="study">공부하기</button><button class="tab" data-tab="quiz">퀴즈 풀기</button></div>
+
+<section id="study" class="panel active layout">
+<div class="staff"><svg viewBox="0 0 900 430">
+<rect width="900" height="430" fill="#fff"/>
+<g stroke="#172033" stroke-width="5"><line x1="110" y1="115" x2="810" y2="115"/><line x1="110" y1="165" x2="810" y2="165"/><line x1="110" y1="215" x2="810" y2="215"/><line x1="110" y1="265" x2="810" y2="265"/><line x1="110" y1="315" x2="810" y2="315"/></g>
+<text id="sClef" x="120" y="320" font-size="235" font-family="serif">𝄞</text>
+<ellipse id="sHead" cx="500" cy="365" rx="31" ry="23" fill="#172033" transform="rotate(-16 500 365)"/>
+<line id="sLedger" x1="448" y1="365" x2="552" y2="365" stroke="#172033" stroke-width="5"/>
+<text id="sLabel" x="500" y="415" text-anchor="middle" font-size="38" font-weight="900">도</text>
+</svg></div>
+<div class="side">
+<div class="clefBtns"><button class="ctrl active" data-clef="treble">높은음자리표</button><button class="ctrl" data-clef="bass">낮은음자리표</button></div>
+<div class="noteBtns"><button class="noteBtn" data-study-note="도">도</button><button class="noteBtn" data-study-note="레">레</button><button class="noteBtn" data-study-note="미">미</button><button class="noteBtn" data-study-note="파">파</button><button class="noteBtn" data-study-note="솔">솔</button></div>
+<div id="studyInfo" class="info">높은음자리표 도는 오선지 아래 덧줄에 있어요.</div>
+</div>
+</section>
+
+<section id="quiz" class="panel layout">
+<div class="staff"><svg viewBox="0 0 900 430">
+<rect width="900" height="430" fill="#fff"/>
+<g stroke="#172033" stroke-width="5"><line x1="110" y1="115" x2="810" y2="115"/><line x1="110" y1="165" x2="810" y2="165"/><line x1="110" y1="215" x2="810" y2="215"/><line x1="110" y1="265" x2="810" y2="265"/><line x1="110" y1="315" x2="810" y2="315"/></g>
+<text id="qClef" x="120" y="320" font-size="235" font-family="serif">𝄞</text>
+<ellipse id="qHead" cx="500" cy="365" rx="31" ry="23" fill="#172033" transform="rotate(-16 500 365)"/>
+<line id="qLedger" x1="448" y1="365" x2="552" y2="365" stroke="#172033" stroke-width="5"/>
+</svg></div>
+<div class="side">
+<div class="question">이 음은 무엇일까요?</div>
+<div class="noteBtns" id="answers"><button class="noteBtn" data-answer="도">도</button><button class="noteBtn" data-answer="레">레</button><button class="noteBtn" data-answer="미">미</button><button class="noteBtn" data-answer="파">파</button><button class="noteBtn" data-answer="솔">솔</button></div>
+<div id="quizInfo" class="info">정답을 골라보세요.</div>
+</div>
+</section>
+
+<div id="modes" class="modes hidden"><button class="mode active" data-mode="treble3">높은<br>도~미</button><button class="mode" data-mode="treble5">높은<br>도~솔</button><button class="mode" data-mode="bass3">낮은<br>도~미</button><button class="mode" data-mode="bass5">낮은<br>도~솔</button><button class="mode" data-mode="random">높은·낮은<br>무작위</button></div>
+<div class="bottom"><button id="reset" class="reset">처음부터</button><div class="small">계이름 버튼을 누르면 해당 음이 들립니다.</div></div>
+
+<div id="complete" class="complete hidden"><div class="completeBox"><div class="completeTitle">정말 잘했어요!</div><div class="completeText">10문제를 모두 맞혔어요.</div><button id="restart" class="restart">다시 하기</button></div></div>
+</main></div>
+
+<script>
+(()=>{
+const D={
+treble:{clef:"𝄞",notes:[
+{name:"도",y:365,ledger:1,info:"높은음자리표 도는 오선지 아래 덧줄에 있어요.",f:261.63},
+{name:"레",y:340,ledger:0,info:"높은음자리표 레는 오선지 바로 아래 칸에 있어요.",f:293.66},
+{name:"미",y:315,ledger:0,info:"높은음자리표 미는 아래에서 첫 번째 줄에 있어요.",f:329.63},
+{name:"파",y:290,ledger:0,info:"높은음자리표 파는 첫 번째와 두 번째 줄 사이에 있어요.",f:349.23},
+{name:"솔",y:265,ledger:0,info:"높은음자리표 솔은 아래에서 두 번째 줄에 있어요.",f:392}]},
+bass:{clef:"𝄢",notes:[
+{name:"도",y:240,ledger:0,info:"낮은음자리표 도는 아래에서 두 번째 칸에 있어요.",f:130.81},
+{name:"레",y:215,ledger:0,info:"낮은음자리표 레는 가운데 줄에 있어요.",f:146.83},
+{name:"미",y:190,ledger:0,info:"낮은음자리표 미는 가운데 줄 위 칸에 있어요.",f:164.81},
+{name:"파",y:165,ledger:0,info:"낮은음자리표 파는 위에서 두 번째 줄에 있어요.",f:174.61},
+{name:"솔",y:140,ledger:0,info:"낮은음자리표 솔은 위에서 첫 번째와 두 번째 줄 사이에 있어요.",f:196}]}
+};
+const M={treble3:{c:["treble"],n:3},treble5:{c:["treble"],n:5},bass3:{c:["bass"],n:3},bass5:{c:["bass"],n:5},random:{c:["treble","bass"],n:5}};
+let ac=null;
+function play(f){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ac)ac=new C();if(ac.state==="suspended")ac.resume();const t=ac.currentTime,m=ac.createGain();m.gain.setValueAtTime(.0001,t);m.gain.exponentialRampToValueAtTime(.32,t+.01);m.gain.exponentialRampToValueAtTime(.0001,t+.9);m.connect(ac.destination);[[1,1],[2,.3],[3,.13],[4,.06]].forEach(([r,g],i)=>{const o=ac.createOscillator(),x=ac.createGain();o.type=i?"sine":"triangle";o.frequency.value=f*r;x.gain.value=g;o.connect(x);x.connect(m);o.start(t);o.stop(t+.92)})}
+function draw(p,c,n){const clef=document.getElementById(p+"Clef"),head=document.getElementById(p+"Head"),led=document.getElementById(p+"Ledger");clef.textContent=D[c].clef;clef.setAttribute("x",c==="treble"?"120":"140");clef.setAttribute("y",c==="treble"?"320":"292");clef.setAttribute("font-size",c==="treble"?"235":"210");head.setAttribute("cy",n.y);head.setAttribute("transform",`rotate(-16 500 ${n.y})`);led.setAttribute("y1",n.y);led.setAttribute("y2",n.y);led.setAttribute("visibility",n.ledger?"visible":"hidden")}
+let sc="treble",sn="도";
+function studyShow(sound=1){const n=D[sc].notes.find(x=>x.name===sn);draw("s",sc,n);sLabel.textContent=sn;studyInfo.textContent=n.info;if(sound)play(n.f)}
+document.querySelectorAll("[data-clef]").forEach(b=>b.onclick=()=>{sc=b.dataset.clef;document.querySelectorAll("[data-clef]").forEach(x=>x.classList.toggle("active",x===b));studyShow()});
+document.querySelectorAll("[data-study-note]").forEach(b=>b.onclick=()=>{sn=b.dataset.studyNote;studyShow()});
+let mk="treble3",cur=null,count=0,last="",lock=0;
+const ans=[...document.querySelectorAll("[data-answer]")];
+function choices(){const n=M[mk].n;ans.forEach((b,i)=>{b.style.display=i<n?"":"none";b.style.gridColumn=""});if(n===3)ans[2].style.gridColumn="1/-1";else ans[4].style.gridColumn="1/-1"}
+function next(){choices();const m=M[mk];let c,i,k;do{c=m.c[Math.floor(Math.random()*m.c.length)];i=Math.floor(Math.random()*m.n);k=c+i}while(k===last&&m.c.length*m.n>1);last=k;cur={...D[c].notes[i],c};lock=0;draw("q",c,cur);quizInfo.textContent="정답을 골라보세요.";ans.forEach(b=>b.classList.remove("correct","wrong"))}
+ans.forEach(b=>b.onclick=()=>{if(lock)return;const n=D[cur.c].notes.find(x=>x.name===b.dataset.answer);play(n.f);if(b.dataset.answer===cur.name){lock=1;count++;correct.textContent=count;b.classList.add("correct");quizInfo.textContent="정답입니다.";if(count>=10)setTimeout(()=>complete.classList.remove("hidden"),450);else setTimeout(next,550)}else{b.classList.add("wrong");quizInfo.textContent="다시 생각해보세요.";setTimeout(()=>b.classList.remove("wrong"),300)}});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mk=b.dataset.mode;count=0;last="";correct.textContent=0;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));next()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));study.classList.toggle("active",t==="study");quiz.classList.toggle("active",t==="quiz");modes.classList.toggle("hidden",t!=="quiz");score.classList.toggle("hidden",t!=="quiz");if(t==="quiz")next()});
+function resetAll(){count=0;last="";correct.textContent=0;complete.classList.add("hidden");if(quiz.classList.contains("active"))next();else{sc="treble";sn="도";studyShow(0)}}
+reset.onclick=resetAll;restart.onclick=resetAll;draw("s","treble",D.treble.notes[0]);next();
+})();
+</script>
+</body></html>
